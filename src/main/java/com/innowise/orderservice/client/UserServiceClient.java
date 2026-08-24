@@ -15,4 +15,7 @@ public interface UserServiceClient {
     @PostMapping("/api/v1/users/by-ids")
     List<UserResponse> getByIds(@RequestBody List<Long> userIds);
 
+    @GetMapping("/api/v1/users/{id}")
+    UserResponse getById(@PathVariable Long id);
+
 }

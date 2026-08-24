@@ -43,4 +43,18 @@ public class UserClientService {
         throw new UserServiceUnavailableException();
     }
 
+    @CircuitBreaker(
+            name = "userService",
+            fallbackMethod = "getByIdFallback"
+    )
+    public UserResponse getById(Long userId) {
+        return userServiceClient.getById(userId);
+    }
+
+    public UserResponse getByIdFallback(
+            Long userId,
+            Throwable ex
+    ) {
+        throw new UserServiceUnavailableException();
+    }
 }

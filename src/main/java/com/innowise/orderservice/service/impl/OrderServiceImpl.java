@@ -64,7 +64,19 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public OrderResponse getById(Long id, String email) {
+    public OrderResponse getById(Long id) {
+
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+
+       UserResponse user = userClientService.getById(order.getUserId());
+
+       return orderMapper.toResponse(order, user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderResponse getCurrentUserOrderById(Long id, String email) {
 
         UserResponse user = userClientService.getByEmail(email);
 
@@ -76,52 +88,21 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderResponse> getUserOrders(String email) {
-
-        UserResponse user = userClientService.getByEmail(email);
-
-        return orderRepository
-                .findAllByUserIdAndDeletedFalse(user.id())
-                .stream()
-                .map(order -> orderMapper.toResponse(order, user))
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<OrderResponse> getAll(
+    public Page<OrderResponse> getFiltered(
             Long userId,
             LocalDateTime createdFrom,
             LocalDateTime createdTo,
             Set<OrderStatus> statuses,
+            Boolean deleted,
             Pageable pageable) {
 
-        Specification<Order> specification =
-                Specification.where(OrderSpecification.notDeleted());
-
-        if (userId != null) {
-            specification = specification.and(
-                    OrderSpecification.userId(userId)
-            );
-        }
-
-        if (createdFrom != null) {
-            specification = specification.and(
-                    OrderSpecification.createdAtFrom(createdFrom)
-            );
-        }
-
-        if (createdTo != null) {
-            specification = specification.and(
-                    OrderSpecification.createdAtTo(createdTo)
-            );
-        }
-
-        if (statuses != null && !statuses.isEmpty()) {
-            specification = specification.and(
-                    OrderSpecification.statusIn(statuses)
-            );
-        }
+        Specification<Order> specification = Specification.allOf(
+                OrderSpecification.withUserId(userId),
+                OrderSpecification.createdAfter(createdFrom),
+                OrderSpecification.createdBefore(createdTo),
+                OrderSpecification.hasStatuses(statuses),
+                OrderSpecification.deleted(deleted)
+        );
 
         Page<Order> orders = orderRepository.findAll(specification, pageable);
 
