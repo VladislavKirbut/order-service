@@ -10,12 +10,13 @@ import java.util.List;
 @Builder
 public record UserPrincipal(
         Long userId,
-        String email
+        String email,
+        Collection<GrantedAuthority> authorities
 ) implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return authorities;
     }
 
     @Override

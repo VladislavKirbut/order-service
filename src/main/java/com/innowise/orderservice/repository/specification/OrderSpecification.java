@@ -2,48 +2,54 @@ package com.innowise.orderservice.repository.specification;
 
 import com.innowise.orderservice.entity.Order;
 import com.innowise.orderservice.entity.OrderStatus;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.Set;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class OrderSpecification {
 
-    private OrderSpecification() {}
-
-    public static Specification<Order> notDeleted() {
+    public static Specification<Order> deleted(Boolean deleted) {
 
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.isFalse(root.get("deleted"));
+                Optional.ofNullable(deleted)
+                        .map(value -> criteriaBuilder.equal(root.get("deleted"), value))
+                        .orElse(null);
     }
 
-    public static Specification<Order> userId(Long userId) {
+    public static Specification<Order> withUserId(Long userId) {
 
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("userId"), userId);
+                Optional.ofNullable(userId)
+                        .map(value -> criteriaBuilder.equal(root.get("userId"), value))
+                        .orElse(null);
     }
 
-    public static Specification<Order> createdAtFrom(LocalDateTime from) {
+    public static Specification<Order> createdAfter(LocalDateTime from) {
 
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.greaterThanOrEqualTo(
-                        root.get("createdAt"),
-                        from
-                );
+                Optional.ofNullable(from)
+                        .map(value -> criteriaBuilder.greaterThanOrEqualTo(root.get("createdAt"), value))
+                        .orElse(null);
     }
 
-    public static Specification<Order> createdAtTo(LocalDateTime to) {
+    public static Specification<Order> createdBefore(LocalDateTime to) {
 
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.lessThanOrEqualTo(
-                        root.get("createdAt"),
-                        to
-                );
+                Optional.ofNullable(to)
+                        .map(value -> criteriaBuilder.lessThanOrEqualTo(root.get("createdAt"), to))
+                        .orElse(null);
     }
 
-    public static Specification<Order> statusIn(Set<OrderStatus> statuses) {
+    public static Specification<Order> hasStatuses(Set<OrderStatus> statuses) {
 
         return (root, query, criteriaBuilder) ->
-                root.get("status").in(statuses);
+                Optional.ofNullable(statuses)
+                        .map(value -> root.get("status").in(value))
+                        .orElse(null);
     }
 }

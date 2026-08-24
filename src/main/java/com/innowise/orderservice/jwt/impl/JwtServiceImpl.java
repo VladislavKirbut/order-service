@@ -10,9 +10,15 @@ import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.util.Collection;
+import java.util.List;
+
+import static com.innowise.orderservice.jwt.JwtClaims.ROLES;
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +44,23 @@ public class JwtServiceImpl implements JwtService {
         }
 
         return email;
+    }
+
+    @Override
+    public List<GrantedAuthority> extractAuthorities(String token) {
+
+        List<?> roles = extractClaims(token)
+                .get(JwtClaims.ROLES, List.class);
+
+        if (roles == null || roles.isEmpty()) {
+            throw new InvalidTokenException("Roles claim is missing");
+        }
+
+        return roles.stream()
+                .map(Object::toString)
+                .map(SimpleGrantedAuthority::new)
+                .map(authority -> (GrantedAuthority) authority)
+                .toList();
     }
 
     @Override

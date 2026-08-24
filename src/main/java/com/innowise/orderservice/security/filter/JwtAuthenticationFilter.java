@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
@@ -27,7 +28,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final AuthenticationEntryPoint authenticationEntryPoint;
-
 
     @Override
     protected void doFilterInternal(
@@ -50,13 +50,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             UserPrincipal principal = UserPrincipal.builder()
                     .userId(jwtService.extractUserId(token))
                     .email(jwtService.extractEmail(token))
+                    .authorities(jwtService.extractAuthorities(token))
                     .build();
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                    principal,
-                    null,
-                    principal.getAuthorities()
-            );
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            principal,
+                            null,
+                            principal.getAuthorities()
+                    );
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -78,5 +80,4 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return authorizationHeader != null
                 && authorizationHeader.startsWith(JWT_TOKEN_PREFIX);
     }
-
 }

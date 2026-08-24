@@ -15,15 +15,16 @@ public interface OrderService {
 
     OrderResponse create(CreateOrderRequest request, String email);
 
-    OrderResponse getById(Long id, String email);
+    OrderResponse getCurrentUserOrderById(Long id, String email);
 
-    List<OrderResponse> getUserOrders(String email);
+    OrderResponse getById(Long id);
 
-    Page<OrderResponse> getAll(
+    Page<OrderResponse> getFiltered(
         Long userId,
         LocalDateTime createdFrom,
         LocalDateTime createdTo,
         Set<OrderStatus> statuses,
+        Boolean deleted,
         Pageable pageable
     );
 
