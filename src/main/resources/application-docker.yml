@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${ORDER_DB_HOST:postgres}:${ORDER_DB_PORT:5432}/${ORDER_DB_NAME:order_db}
+    username: ${ORDER_DB_USERNAME:postgres}
+    password: ${ORDER_DB_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER}
