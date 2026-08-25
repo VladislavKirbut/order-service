@@ -8,7 +8,7 @@ import java.util.List;
 public record CreateOrderRequest(
 
         @Valid
-        @NotNull
+        @NotNull(message = "Items cannot be null")
         List<CreateOrderItemRequest> items
 
 ) {
